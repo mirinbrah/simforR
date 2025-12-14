@@ -4,10 +4,11 @@ using TMPro;
 public class Entity : MonoBehaviour
 {
     public SimulationManager.EntityType Type;
-    [HideInInspector] public int X;
-    [HideInInspector] public int Y;
-    [HideInInspector] public float Energy;
-    [HideInInspector] public bool HasMoved;
+    public int X;
+    public int Y;
+    public float Energy;
+    public bool HasMoved;
+    public bool IsDead; // Флаг смерти вместо магических чисел
 
     [SerializeField] private TextMeshPro textMesh;
 
@@ -18,6 +19,7 @@ public class Entity : MonoBehaviour
         Y = y;
         Energy = 1.0f;
         HasMoved = false;
+        IsDead = false;
         UpdateVisuals();
     }
 

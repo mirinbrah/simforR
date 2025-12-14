@@ -4,6 +4,13 @@ using UnityEngine;
 
 public class SimulationManager : MonoBehaviour
 {
+    public enum EntityType
+    {
+        Rabbit,
+        WolfMale,
+        WolfFemale
+    }
+
     [Header("Map Settings")]
     public int width = 20;
     public int height = 20;
@@ -29,11 +36,6 @@ public class SimulationManager : MonoBehaviour
         public EntityType targetType;
         public ComparisonMode mode;
         public int threshold;
-    }
-
-    public enum EntityType
-    {
-        Rabbit, WolfMale, WolfFemale
     }
 
     public enum ComparisonMode { LessThan, GreaterThan, Equals }
@@ -159,7 +161,8 @@ public class SimulationManager : MonoBehaviour
         var rabbits = allEntities.FindAll(e => e.Type == EntityType.Rabbit);
         foreach (var r in rabbits)
         {
-            if (r.Energy <= -999) continue;
+            if (r.IsDead) continue;
+
             MoveRabbit(r);
             if (Random.value < 0.2f) CreateEntity(EntityType.Rabbit, r.X, r.Y);
         }
@@ -167,7 +170,7 @@ public class SimulationManager : MonoBehaviour
         var wolves = allEntities.FindAll(e => e.Type != EntityType.Rabbit);
         foreach (var w in wolves)
         {
-            if (w.Energy <= 0) continue;
+            if (w.IsDead) continue;
 
             MoveWolf(w);
             WolfInteraction(w);
@@ -198,7 +201,7 @@ public class SimulationManager : MonoBehaviour
 
         foreach (var pos in neighbors)
         {
-            if (grid[pos.x, pos.y].Exists(e => e.Type == EntityType.Rabbit && e.Energy > -999))
+            if (grid[pos.x, pos.y].Exists(e => e.Type == EntityType.Rabbit && !e.IsDead))
             {
                 target = pos;
                 foundPrey = true;
@@ -234,7 +237,7 @@ public class SimulationManager : MonoBehaviour
     void WolfInteraction(Entity w)
     {
         var cell = grid[w.X, w.Y];
-        var prey = cell.Find(e => e.Type == EntityType.Rabbit && e.Energy > -999);
+        var prey = cell.Find(e => e.Type == EntityType.Rabbit && !e.IsDead);
 
         if (prey != null)
         {
@@ -266,7 +269,7 @@ public class SimulationManager : MonoBehaviour
 
     void KillEntity(Entity e)
     {
-        e.Energy = -1000;
+        e.IsDead = true;
         if (!IsOutOfBounds(e.X, e.Y)) grid[e.X, e.Y].Remove(e);
         allEntities.Remove(e);
         Destroy(e.gameObject);
